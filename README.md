@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="golden-time logo" width="100%">
+</p>
+
 # Introduction
 
 이 프로젝트는 스마트 팩토리를 위하여 딥러닝 Speech API와 IOT 센서 주변장치 (예: Motion Sensor)를 이용하여 무인 공장 자동 관리 시스템을 개발하기 위한 소스들을 구성하고 있다. 
