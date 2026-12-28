@@ -13,48 +13,44 @@
 #include <stdlib.h> // system()
 #include <sys/wait.h> // WIFEXITED(), WEXITSTATUS()
 
-int main(void){
-    int result;
-  
-    // Start golden-time
-    printf ("Starting golden-time Launcher...\n");
-    printf ("Press CTRL+C if you want to stop.\n");
-    printf ("\n");
-    printf ("\n");
-    printf ("\n");
-    printf ("\n");
+/* system() returns an encoded wait status, not the command's exit code. */
+static int run_command(const char *command, const char *label)
+{
+    int status = system(command);
 
-    // Step1: run Apache web-server
-    // * $ sudo systemctl restart apache2
+    if (status == -1) {
+        fprintf(stderr, "[ERROR] %s: could not start the command.\n", label);
+        return EXIT_FAILURE;
+    }
+    if (!WIFEXITED(status)) {
+        fprintf(stderr, "[ERROR] %s: command terminated abnormally.\n", label);
+        return EXIT_FAILURE;
+    }
+    if (WEXITSTATUS(status) != 0) {
+        fprintf(stderr, "[ERROR] %s: command exited with status %d.\n",
+                label, WEXITSTATUS(status));
+        return EXIT_FAILURE;
+    }
+    return EXIT_SUCCESS;
+}
+
+int main(void)
+{
+    printf("Starting golden-time Launcher...\n");
+    printf("Press CTRL+C if you want to stop.\n\n");
+
     printf("(1/2)[webapp] Starting Apache web-server...\n");
-    result = system("sudo systemctl daemon-reload");
-    result = system("sudo systemctl restart apache2");
-    if (result == -1){
-        printf("[ERROR] apache2: A web-server process could not be created. return value is %d.\n",result); exit(0);
-    }
-    // system() returns a wait status, so the shell's "command not found" (127) is WEXITSTATUS(result).
-    else if (WIFEXITED(result) && WEXITSTATUS(result) == 127){
-        printf("[ERROR] apache2: A web-server process could not be executed. return value is %d\n",result); exit(0);
-    }
-    else
-        printf("[webapp] Apache web-server is successfully started.\n");
+    if (run_command("sudo systemctl daemon-reload", "daemon-reload") != EXIT_SUCCESS)
+        return EXIT_FAILURE;
+    if (run_command("sudo systemctl restart apache2", "apache2") != EXIT_SUCCESS)
+        return EXIT_FAILURE;
+    printf("[webapp] Apache web-server is successfully started.\n");
 
-    // Step2: run PIR motion sensor
-    // * with background: exec /var/www/html/golden-time/sensor/detector &> /dev/null &
-    // * with foreground: /var/www/html/golden-time/sensor/detector.py 
     printf("(2/2)[sensor] Starting PIR sensor program...\n");
-    result = system("/var/www/html/golden-time/sensor/detector.py");
-    if (result == -1){
-        printf("[ERROR] pir sensor: A PIR sensor process could not be created. return value is %d.\n",result); exit(0);
-    }
-    else if (WIFEXITED(result) && WEXITSTATUS(result) == 127){
-        printf("[ERROR] pir sensor: A PIR sensor process could not be executed. return value is %d.\n",result); exit(0);
-    }
-    else
-        printf("[sensor] A PIR sensor process is successfully started.\n");
-            
-    // display help message to users.
+    if (run_command("/var/www/html/golden-time/sensor/detector.py", "pir sensor") != EXIT_SUCCESS)
+        return EXIT_FAILURE;
+    printf("[sensor] PIR sensor program exited successfully.\n");
+
     printf("Please visit http://localhost/ to use web-application.\n");
-            
-    return 0;
+    return EXIT_SUCCESS;
 }

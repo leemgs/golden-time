@@ -54,12 +54,10 @@ $ sudo update-alternatives --set editor /usr/bin/vim.tiny
 $ git clone https://github.com/hjoon0510/golden-time.git
 $ cd ./golden-time
 $ sudo chown -R www-data:www-data /var/www/html/golden-time/audio/
-$ sudo visudo
---------------- /etc/sudoers: start ----------------
-#includedir /etc/sudoers.d
-www-data        ALL=(ALL) NOPASSWD: ALL <---- Please append a aphache webserver id here.!!!!
---------------- /etc/sudoers: ending ---------------
+
 ```
+
+Apache 사용자(`www-data`)에게 전체 명령의 비밀번호 없는 sudo 권한을 부여하지 마십시오. 런처는 관리자 계정에서 실행하십시오.
 
 ### 설정
 설치 위치는 `/var/www/html/golden-time`을 기준으로 합니다(`sensor/config_sensor.py`의 `folder`, `launcher.c`의 센서 경로).
@@ -81,7 +79,7 @@ $ ./launcher
 $ firefox http://{rpi_ip_address}/golden-time/
 ```
 
-`launcher`는 `sudo systemctl daemon-reload`, `sudo systemctl restart apache2`를 실행한 뒤 `/var/www/html/golden-time/sensor/detector.py`를 포그라운드로 실행합니다(CTRL+C로 종료).
+`launcher`는 `sudo systemctl daemon-reload`, `sudo systemctl restart apache2`를 실행한 뒤 `/var/www/html/golden-time/sensor/detector.py`를 포그라운드로 실행합니다(CTRL+C로 종료). 명령 실행 실패 시 오류 메시지와 함께 0이 아닌 종료 상태를 반환하고 이후 단계를 실행하지 않습니다.
 
 PIR 센서 프로그램만 따로 실행하려면:
 ```bash
@@ -102,10 +100,11 @@ $ ./01-dataset.sh && ./02-train.sh && ./03-run-camera.sh
 ```
 
 # 테스트
-자동화된 테스트는 없습니다. 문법 확인 예:
+런처는 아래의 모의 명령 테스트로 실제 서비스나 센서를 실행하지 않고 오류 처리를 확인할 수 있습니다. 문법 확인 예:
 ```bash
 $ for f in $(find webapp trash -name '*.php'); do php -l "$f"; done
 $ gcc -Wall -fsyntax-only launcher.c
+$ sh tests/test_launcher.sh
 $ python2 -m py_compile sensor/*.py mysql/*.py
 ```
 
