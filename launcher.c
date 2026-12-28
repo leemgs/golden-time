@@ -11,6 +11,7 @@
 
 #include <stdio.h>  // printf()
 #include <stdlib.h> // system()
+#include <sys/wait.h> // WIFEXITED(), WEXITSTATUS()
 
 int main(void){
     int result;
@@ -31,7 +32,8 @@ int main(void){
     if (result == -1){
         printf("[ERROR] apache2: A web-server process could not be created. return value is %d.\n",result); exit(0);
     }
-    else if (result == 127){
+    // system() returns a wait status, so the shell's "command not found" (127) is WEXITSTATUS(result).
+    else if (WIFEXITED(result) && WEXITSTATUS(result) == 127){
         printf("[ERROR] apache2: A web-server process could not be executed. return value is %d\n",result); exit(0);
     }
     else
@@ -39,13 +41,13 @@ int main(void){
 
     // Step2: run PIR motion sensor
     // * with background: exec /var/www/html/golden-time/sensor/detector &> /dev/null &
-    // * with foreground: /var/www/html/goldrn-time/sensor/detector.py 
+    // * with foreground: /var/www/html/golden-time/sensor/detector.py 
     printf("(2/2)[sensor] Starting PIR sensor program...\n");
     result = system("/var/www/html/golden-time/sensor/detector.py");
     if (result == -1){
         printf("[ERROR] pir sensor: A PIR sensor process could not be created. return value is %d.\n",result); exit(0);
     }
-    else if (result == 127){
+    else if (WIFEXITED(result) && WEXITSTATUS(result) == 127){
         printf("[ERROR] pir sensor: A PIR sensor process could not be executed. return value is %d.\n",result); exit(0);
     }
     else
