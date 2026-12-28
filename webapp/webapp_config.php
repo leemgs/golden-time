@@ -3,7 +3,7 @@
 $db_host = 'localhost';
 $db_name = 'sbdb';
 $db_user = 'root';
-$db_pass = '';
+$db_pass = getenv('DB_PASSWORD') ?: '';  // set the DB_PASSWORD environment variable
 
 
 // table information

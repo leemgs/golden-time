@@ -67,6 +67,7 @@ www-data        ALL=(ALL) NOPASSWD: ALL <---- Please append a aphache webserver 
 
 * `webapp/webapp_config.php`: `$db_host`, `$db_name`, `$db_user`, `$db_pass`, `$table_name_audio`, `$table_name_event`, `$max_audio_file`, `$max_file_size`
 * `sensor/config_sensor.py`: `folder`, `GPIO_PIN_NO`, `search_path`, `play_break_time_sec`, `host`, `user`, `password`, `db`
+* DB 비밀번호는 파일에 쓰지 않고 환경 변수 `DB_PASSWORD`로 지정합니다 (`webapp/webapp_config.php`, `mysql/config.py`, `sensor/config_sensor.py`가 모두 이 값을 읽음). 웹 서버(Apache)와 센서 스크립트를 실행하는 쉘 양쪽에 설정하십시오.
 * `mysql/config.py`: MySQL 접속 정보 (mysql/ 스크립트용)
 
 DB는 `mysql/2-create-mysql-db.py`, `mysql/3-create-mysql-table.py`로 만들거나 `mysql/sbdb-*.sql` 덤프로 복원할 수 있습니다.

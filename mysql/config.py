@@ -8,9 +8,11 @@
 # that contains Python code
 # @see https://hackernoon.com/4-ways-to-manage-the-configuration-in-python-4623049e841b
 
+import os
+
 mysql = {"host"  : "localhost",
          "user"  : "root",
-         "passwd": "",
+         "passwd": os.environ.get("DB_PASSWORD", ""),  # set the DB_PASSWORD environment variable
          "db"    : "sbdb"
         }
 
